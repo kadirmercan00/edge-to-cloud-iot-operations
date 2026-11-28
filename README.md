@@ -1,71 +1,78 @@
 <div align="center">
 
-# ⚡ Edge-to-Cloud Industrial IoT Operations Platform
+# Edge-to-Cloud Industrial IoT Operations Platform
 
-**From Custom PCB Design to Enterprise Cloud: Hardware, Firmware, Serverless Telemetry & Predictive Analytics**
+**Custom Altium Wearable Task Card PCB, ESP32 Non-Blocking FSM Firmware, NimBLE Proximity Check & AWS IoT Core Telemetry Pipeline**
 
 <br/>
 
-<img src="hardware/wearable-smart-badge/images/smart_badge_3d_render.jpg" alt="Wearable Smart Badge Custom PCB Render" width="680" style="border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,0.4);" />
-<p><em>Custom Wearable PCB Hardware: ESP32-WROOM-32E + 1.8" SPI TFT + ST LIS2DH12 IMU + WS2812B + Li-Po Power Management</em></p>
+<table>
+  <tr>
+    <td align="center"><img src="hardware/wearable-smart-badge/images/smart_badge_3d_render.jpg" alt="Wearable Smart Card 3D Altium PCB Render" width="420" /></td>
+    <td align="center"><img src="hardware/wearable-smart-badge/images/smart_badge_hardware.png" alt="Assembled Wearable Smart Card PCB with TFT Display" width="420" /></td>
+  </tr>
+  <tr>
+    <td align="center"><em>Altium Designer 3D PCB Layout (ESP32-WROOM-32E, ST LIS2DH12 IMU, USB-C Li-Po, Buzzer)</em></td>
+    <td align="center"><em>Assembled &amp; Bench-Tested Hardware with 1.8" SPI TFT &amp; Tactile UI</em></td>
+  </tr>
+</table>
 
 <br/>
 
 [![Hardware: Altium Designer](https://img.shields.io/badge/Hardware-Altium_Designer_PCB-178600?logo=altiumdesigner&logoColor=white)](hardware/wearable-smart-badge/HARDWARE_DESIGN.md)
-[![Firmware CI](https://img.shields.io/badge/PlatformIO-ESP32-E65C00?logo=platformio&logoColor=white)](https://platformio.org/)
-[![Cloud Architecture](https://img.shields.io/badge/AWS-IoT%20Core%20%7C%20Lambda%20%7C%20DynamoDB-FF9900?logo=amazon-aws&logoColor=white)](https://aws.amazon.com/)
-[![Embedded C++](https://img.shields.io/badge/Language-C%2B%2B17-00599C?logo=c%2B%2B&logoColor=white)](https://isocpp.org/)
-[![Python Analytics](https://img.shields.io/badge/Python-3.10%20%7C%20Scikit--Learn-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Firmware: PlatformIO](https://img.shields.io/badge/PlatformIO-ESP32-E65C00?logo=platformio&logoColor=white)](https://platformio.org/)
+[![Cloud: AWS IoT Core](https://img.shields.io/badge/AWS-IoT%20Core%20%7C%20Lambda%20%7C%20DynamoDB-FF9900?logo=amazon-aws&logoColor=white)](https://aws.amazon.com/)
+[![Embedded C++](https://img.shields.io/badge/Firmware-Embedded_C%2B%2B-00599C?logo=c%2B%2B&logoColor=white)](https://isocpp.org/)
+[![Security: TLS 1.2 mTLS](https://img.shields.io/badge/Security-TLS_1.2_%2F_X.509-2ea44f)](docs/PROTOCOL.md)
 [![License: Proprietary Showcase](https://img.shields.io/badge/License-Proprietary_Showcase-red.svg)](LICENSE)
 
-[Hardware Design](hardware/wearable-smart-badge/HARDWARE_DESIGN.md) • [Architecture](docs/ARCHITECTURE.md) • [Protocol Spec](docs/PROTOCOL.md) • [ML Pipeline](docs/ML_PIPELINE.md) • [Dashboard](dashboard/) • [Firmware](firmware/)
+[Hardware Design](hardware/wearable-smart-badge/HARDWARE_DESIGN.md) • [Architecture](docs/ARCHITECTURE.md) • [Protocol Spec](docs/PROTOCOL.md) • [Dashboard](dashboard/) • [Firmware](firmware/) • [Tools](tools/)
 
 </div>
 
 ---
 
-## 📌 Executive Summary
+## Executive Summary
 
-This repository presents an authentic **Full-Stack, Hardware-to-Cloud Industrial IoT Operations Platform**. Unlike projects limited strictly to software or simulation, this platform spans the complete engineering lifecycle:
-1. **Custom Hardware Engineering:** Designing multi-layer wearable and telemetry PCBs in **Altium Designer**, integrating power management, sensors, and display HMI.
-2. **Production-Grade Firmware:** Developing non-blocking C++17/FreeRTOS embedded firmware with hardware mutual TLS (mTLS) and BLE micro-location scanning.
-3. **Enterprise Serverless Cloud:** Ingesting high-throughput telemetry via AWS IoT Core, automated normalization through serverless Lambda, and DynamoDB storage.
-4. **Predictive Analytics:** Anomaly detection and asset condition monitoring using tuned RandomForest classification on sliding-window time-series telemetry.
-5. **Real-Time Operations Portal:** Responsive web dashboard for fleet supervisor task dispatching, sensor auditing, and live alerts.
+This repository documents the architecture of an end-to-end **Industrial IoT & Field Operations Platform** built from custom PCB design up to AWS serverless ingestion and fleet operations. The system was designed to coordinate field consumables monitoring and wearable technician task dispatch across **180+ connected field devices**:
+
+1. **Custom Wearable Task Card PCB (Altium Designer):** Compact handheld/wearable board integrating `ESP32-WROOM-32E`, `ST7735` 1.8" SPI TFT display, `ST LIS2DH12` 3-axis accelerometer, 4 debounced tactile keys, WS2812B/haptic/buzzer feedback, USB-C Li-Po charging, and **CATIA V5** mechanical enclosure integration.
+2. **Non-Blocking Embedded Firmware:** Event-driven **Finite State Machine (`enum CardState` + `millis()`)** managing a `std::vector` task pool, offline critical-event buffering, **NimBLE** background beacon RSSI hysteresis scanning for on-site location verification, **mTLS 1.2 (X.509)** MQTT messaging, and HTTP/HTTPS **OTA** firmware updates.
+3. **Rule-Based Consumable & Dispenser Logic:** Integrates Time-of-Flight (`VL53L0X`) distance sensing and reverse-engineered motorized dispenser signals (lid state + motor cycle/runtime estimation) into structured telemetry alerts.
+4. **AWS Serverless Cloud & Fleet Tooling:** Ingests device events via **AWS IoT Core** Topic Rules → **AWS Lambda** normalization → **Amazon DynamoDB**, paired with a web operations portal and fleet supervision utilities.
 
 ---
 
-## 🏛️ System Architecture: From Silicon to Cloud
+## System Architecture: Hardware to Cloud
 
 ```mermaid
 flowchart LR
-    subgraph Hardware ["Custom Hardware (Altium PCB)"]
-        HW1["Wearable Smart Badge PCB"]
-        HW2["Anchor Telemetry Nodes"]
-        HW3["BLE ToF Gateways"]
+    subgraph Hardware ["Custom Hardware & Field Nodes"]
+        HW1["Wearable Task Card PCB<br/>(Altium + CATIA V5 Enclosure)"]
+        HW2["Anchor Telemetry Nodes<br/>(ToF & Dispenser Sensing)"]
+        HW3["BLE Edge Gateways"]
     end
 
-    subgraph Edge ["Firmware Layer (C++17 / FreeRTOS)"]
-        FW1["Smart Card: TFT UI + LIS2DH12 IMU"]
-        FW2["Anchor Telemetry: Sensor Loops"]
-        FW3["Gateway Firmware: NimBLE Scanner"]
+    subgraph Edge ["Non-Blocking ESP32 Firmware"]
+        FW1["Smart Card FSM:<br/>TFT UI + LIS2DH12 + NimBLE RSSI"]
+        FW2["Field Node:<br/>Rule-Based Level & Motor Telemetry"]
+        FW3["Gateway:<br/>NimBLE Scan + MQTT Buffer"]
     end
 
-    subgraph Security ["Secure Transport"]
-        FW1 -->|"TLS 1.2 / X.509 mTLS (Port 8883)"| AWS_IOT["AWS IoT Core Broker"]
-        FW2 -->|"TLS 1.2 / X.509 mTLS (Port 8883)"| AWS_IOT
-        FW3 -->|"TLS 1.2 / X.509 mTLS (Port 8883)"| AWS_IOT
+    subgraph Security ["Encrypted Transport"]
+        FW1 -->|"MQTT / TLS 1.2 X.509 (8883)"| AWS_IOT["AWS IoT Core Broker"]
+        FW2 -->|"MQTT / TLS 1.2 X.509 (8883)"| AWS_IOT
+        FW3 -->|"MQTT / TLS 1.2 X.509 (8883)"| AWS_IOT
     end
 
-    subgraph Cloud ["Serverless Cloud Pipeline"]
+    subgraph Cloud ["AWS Serverless Pipeline"]
         AWS_IOT -->|"Topic Rules"| LAMBDA["Event Normalizer Lambda"]
         LAMBDA --> DYNAMO[("Amazon DynamoDB")]
-        LAMBDA --> ML["Predictive Health Engine"]
     end
 
-    subgraph UI ["Operations Center"]
-        DYNAMO --> DASH["Live Operations Dashboard"]
-        ML --> DASH
+    subgraph UI ["Operations & Fleet Management"]
+        DYNAMO --> DASH["Web Operations Dashboard"]
+        DYNAMO --> OTA["Fleet Health & OTA Supervision"]
     end
 
     HW1 -.-> FW1
@@ -75,104 +82,79 @@ flowchart LR
 
 ---
 
-## 💻 Full-Spectrum Engineering Tech Stack
+## Engineering Tech Stack
 
-| Layer | Technical Scope | Tools & Languages |
+| Layer | Technical Scope | Tools & Stack |
 |---|---|---|
-| **Hardware & PCB** | Multi-layer layout, controlled impedance, DFM/DFA, USB-C Li-Po power management, ST LIS2DH12 IMU, ST7735 SPI TFT | **Altium Designer, STEP 3D, Gerber** |
-| **Edge Firmware** | Dual-core task segregation, FreeRTOS, non-blocking FSMs, NimBLE active beacon scanning, hardware mTLS | **C++ (C++17), PlatformIO** |
-| **Cloud & Serverless** | AWS IoT Core rules engine, event normalization, multi-tenant partition key routing, DynamoDB TTL | **Python 3.10, AWS SDK (Boto3)** |
-| **Predictive Analytics** | Time-series feature engineering (rolling RMS, temperature gradients), RandomForest classifier | **Python 3.10, Scikit-Learn, Pandas** |
-| **Web Dashboard** | Real-time sensor charts, work order dispatcher, technician timeline, responsive SPA | **HTML5, JavaScript (ES6+), CSS3** |
-| **DevOps & Tooling** | CI/CD pipelines, OTA flasher, end-to-end MQTT test simulator, UART JSON debugger | **GitHub Actions, Shell, Batch** |
+| **Hardware & CAD** | Multi-layer PCB layout, USB-C Li-Po power, `ST LIS2DH12` IMU, `ST7735` SPI TFT, enclosure modeling | **Altium Designer, CATIA V5, Gerber/STEP** |
+| **Edge Firmware** | Non-blocking FSM, `std::vector` task pool, NimBLE RSSI hysteresis, hardware mTLS, OTA | **Embedded C/C++, ESP32, PlatformIO** |
+| **Cloud & Serverless** | AWS IoT Core rules engine, payload normalization, DynamoDB single-table persistence | **Python, AWS IoT Core, Lambda, DynamoDB, S3** |
+| **Operations UI** | Task dispatching, sensor alerts, technician timeline, asset health status | **HTML5, JavaScript (ES6+), CSS3** |
+| **Diagnostics** | Synthetic MQTT simulator, UART JSON debugger, analytics exporter | **Python, PlatformIO, Shell** |
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```
 edge-to-cloud-iot-operations/
-├── hardware/                        # ══ Custom Hardware & PCB Engineering ══
-│   └── wearable-smart-badge/        # Altium Designer layout, schematics & 3D renders
-│       ├── images/smart_badge_3d_render.jpg
-│       └── HARDWARE_DESIGN.md       # Pinout, schematic blocks, power budget & DFM
+├── hardware/
+│   └── wearable-smart-badge/
+│       ├── images/
+│       │   ├── smart_badge_3d_render.jpg      # Altium Designer 3D PCB render
+│       │   └── smart_badge_hardware.png       # Assembled physical PCB with TFT
+│       └── HARDWARE_DESIGN.md                 # Schematic blocks, pinout & DFM notes
 │
-├── firmware/                        # ══ Embedded C++ Targets (PlatformIO) ══
-│   ├── smart-card/                  # Wearable Smart Badge firmware (matched to custom PCB)
-│   ├── anchor-unit/                 # Fixed field telemetry node (mTLS, FreeRTOS)
-│   ├── ble-tof-gateway/             # BLE Time-of-Flight sensor aggregator
-│   └── provisioning/                # Zero-touch factory bootstrap & OTA flasher
+├── firmware/
+│   ├── smart-card/                            # Wearable Task Card FSM & NimBLE firmware
+│   ├── anchor-unit/                           # Field telemetry node (mTLS & sensing)
+│   ├── ble-tof-gateway/                       # BLE / ToF aggregator gateway
+│   └── provisioning/                          # Provisioning & OTA bootstrap helpers
 │
-├── cloud/                           # ══ Serverless Cloud Pipeline ══
-│   ├── lambda/                      # Telemetry normalization, event dedup & dispatch
-│   ├── iot-rules/                   # AWS IoT Core SQL query definitions
-│   └── infrastructure/              # DynamoDB single-table schema specifications
+├── cloud/
+│   ├── lambda/                                # Event normalizer & unit tests
+│   ├── iot-rules/                             # AWS IoT Core SQL rule definitions
+│   └── infrastructure/                        # DynamoDB table schema
 │
-├── ml/                              # ══ Predictive Maintenance & Analytics ══
-│   ├── train_model.py               # RandomForest classifier with rolling feature extraction
-│   ├── predict_health.py            # Real-time condition scoring module
-│   ├── reports/                     # Model metrics, feature importances & training logs
-│   └── data/                        # Sample time-series sensor telemetry
-│
-├── dashboard/                       # ══ Operations Web Portal ══
-│   ├── dashboard.html               # Live fleet overview & KPI cards
-│   ├── assets.html                  # Machine & asset drill-down view
-│   ├── sensors.html                 # Real-time multi-sensor telemetry stream
-│   └── timeline.html                # Field technician audit timeline
-│
-├── tools/                           # ══ Engineering Utilities ══
-│   ├── mqtt_simulator.py            # High-throughput synthetic telemetry generator
-│   ├── serial_debugger.py           # Hardware UART stream inspector & JSON validator
-│   └── collect_analytics.py         # DynamoDB telemetry exporter
-│
-├── scripts/                         # ══ Automation & Deployment Scripts ══
-│   ├── setup_env.sh                 # Developer environment bootstrap
-│   ├── flash_firmware.sh            # ESP32 OTA flashing script
-│   └── deploy_ota.bat               # Windows CI/CD S3 deployer
-│
-└── docs/                            # ══ Technical Documentation ══
-    ├── ARCHITECTURE.md              # Detailed topology and state machine flow
-    ├── PROTOCOL.md                  # MQTT topic taxonomy and payload schemas
-    └── ML_PIPELINE.md               # Feature engineering formulas and model weights
+├── dashboard/                                 # Web Operations Portal (HTML/CSS/JS)
+├── tools/                                     # MQTT simulator, UART debugger & exporter
+├── scripts/                                   # Environment setup & OTA deploy helpers
+└── docs/
+    ├── ARCHITECTURE.md                        # System topology & state flow
+    └── PROTOCOL.md                            # MQTT topic taxonomy & payloads
 ```
 
 ---
 
-## 🚀 Key Engineering Achievements
+## Key Engineering Highlights
 
-### 1. Unified Hardware & Firmware Co-Design
-* The firmware under [`firmware/smart-card/`](firmware/smart-card/) was engineered specifically for the custom PCB documented in [`hardware/wearable-smart-badge/`](hardware/wearable-smart-badge/).
-* Direct pin mapping for the **ST7735 1.8" SPI TFT**, **ST LIS2DH12 3-axis IMU**, tactile input buttons, and addressable **WS2812B LEDs**.
-* Power-conscious firmware design: leverages ESP32 light-sleep and deep-sleep states with motion wake-up interrupts from the LIS2DH12.
+### 1. Non-Blocking FSM & Offline Resilience
+- Firmware under [`firmware/smart-card/`](firmware/smart-card/) runs a deterministic non-blocking state loop (`BOOT → WIFI_CONNECTING → MQTT_CONNECTING → IDLE → TASK_RECEIVED → TASK_ACCEPTED → EN_ROUTE → ARRIVAL_SCAN → ON_SITE → TASK_COMPLETE`).
+- Maintains a dynamic task queue (`std::vector<Task>`) and buffers critical state transitions locally during transient Wi-Fi dropouts.
+- Gates TFT power (`TFT_POWER`) and peripheral feedback (`WS2812B`, vibration motor, buzzer) to optimize portable Li-Po runtime.
 
-### 2. Enterprise-Grade Cloud Security
-* Hardware-enforced mutual TLS (mTLS) with per-device private keys and X.509 certificates.
-* Zero plaintext credentials: field devices authenticate directly to AWS IoT Core over port 8883.
+### 2. BLE Proximity Verification & Field Fleet Reliability
+- Uses `NimBLE` active beacon scanning with RSSI hysteresis thresholds to confirm technician arrival at the target station before allowing task completion.
+- Field architecture supports bulk remote **OTA updates** and online/offline heartbeat diagnostics across **180+ deployed units**.
 
-### 3. Serverless Event Processing & Predictive ML
-* Sub-100ms normalization latency with AWS Lambda.
-* Condition-based asset health monitoring using statistical rolling metrics and machine learning classification.
+### 3. Mutual TLS Cloud Ingestion
+- Devices authenticate directly to **AWS IoT Core** over port `8883` using per-device **X.509 certificates** and TLS 1.2, without hardcoded plaintext credentials in firmware.
 
 ---
 
-## 🛠️ Quick Start
+## Quick Start
 
-### 1. Set Up Environment
-```bash
-bash scripts/setup_env.sh
-```
-
-### 2. Simulate Field Telemetry
+### 1. Simulate Field Telemetry
 ```bash
 python tools/mqtt_simulator.py --devices 5 --interval 2.0
 ```
 
-### 3. Train ML Health Model
+### 2. Run Cloud Normalizer Unit Tests
 ```bash
-python ml/train_model.py --data ml/data/sample_telemetry.csv
+pytest cloud/lambda/tests/
 ```
 
-### 4. Build Firmware for Custom Badge PCB
+### 3. Build Smart Card Firmware
 ```bash
 cd firmware/smart-card
 pio run
@@ -180,10 +162,10 @@ pio run
 
 ---
 
-## 📄 License & Attribution
+## License & Attribution
 
-This project is licensed under the **Proprietary Source-Available Showcase License** - see the [LICENSE](LICENSE) file for full legal details.  
-*Evaluation, code audit, and engineering review are permitted; unauthorized commercial deployment, PCB fabrication, and reproduction are strictly prohibited.*
+This project is licensed under the **Proprietary Source-Available Showcase License** — see the [LICENSE](LICENSE) file for details.  
+*Published strictly for technical architecture evaluation and engineering review; unauthorized commercial deployment or hardware reproduction is prohibited.*
 
-Developed and architected by **[Kadir Mercan](https://www.linkedin.com/in/kadir-mercan-/)**  
-*Senior Embedded Systems, Hardware & IoT Engineer*
+Developed by **[Kadir Mercan](https://www.linkedin.com/in/kadir-mercan-/)**  
+*Mechatronics Engineer | Embedded Systems, Multi-Layer PCB Design & Industrial IoT* • [kadirmercan5@gmail.com](mailto:kadirmercan5@gmail.com)

@@ -20,9 +20,9 @@ dist/
 .env
 .env.local
 
-# ML model artifacts (too large for git)
-ml/artifacts/*.pkl
-ml/artifacts/*.joblib
+# Excluded unrelated course ML artifacts
+ml/
+docs/ML_PIPELINE.md
 
 # IDE
 .idea/

@@ -16,7 +16,6 @@ echo "=== [2/4] Setting up Python virtual environment ==="
 python3 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
-pip install -r ml/requirements.txt
 pip install -r cloud/lambda/requirements.txt
 
 echo "=== [3/4] Installing PlatformIO CLI ==="
@@ -24,6 +23,6 @@ pip install platformio
 
 echo "=== [4/4] Verifying Environment ==="
 pio --version
-python3 -c "import sklearn; print(f'scikit-learn version: {sklearn.__version__}')"
+python3 -c "import boto3; print('AWS SDK ready')"
 
 echo "=== Setup complete! Activate environment using: source .venv/bin/activate ==="

@@ -1,4 +1,4 @@
-# 🏛️ System Architecture & Data Flow
+# System Architecture & Data Flow
 
 This document details the multi-tier engineering architecture of the **Edge-to-Cloud IoT Operations Platform**.
 
@@ -9,27 +9,26 @@ This document details the multi-tier engineering architecture of the **Edge-to-C
 ```mermaid
 flowchart TD
     subgraph EdgeLayer ["Field Edge Devices"]
-        A["BLE Beacons & ToF Nodes"] -->|"BLE Advertisements"| B["ESP32 Gateway Node"]
+        A["BLE Beacons & ToF/Dispenser Nodes"] -->|"BLE Advertisements"| B["ESP32 Gateway Node"]
         C["Field Asset Unit"]
-        D["Staff Smart Card"] -->|"BLE Proximity & RSSI"| C
+        D["Staff Task Card"] -->|"BLE Proximity & RSSI"| C
     end
 
     subgraph TransportLayer ["Network & Security"]
         B -->|"MQTTS / TLS 1.2 (Port 8883)"| E["AWS IoT Core Broker"]
         C -->|"MQTTS / TLS 1.2 X.509 Auth"| E
+        D -->|"MQTTS / TLS 1.2 X.509 Auth"| E
     end
 
     subgraph CloudLayer ["Serverless Processing"]
         E -->|"IoT SQL Rules"| F["Event Normalizer Lambda"]
         F -->|"Time-Series Ingestion"| G[("Amazon DynamoDB")]
-        F -->|"State Notifications"| H["Amazon SNS / SQS"]
-        F -->|"Critical Thresholds"| I["Predictive Engine Service"]
+        F -->|"Threshold Alerts"| H["Notification & Alert Routing"]
     end
 
     subgraph OperationsInterface ["Operations Interface"]
-        G -->|"REST / WebSocket API"| J["Amazon API Gateway"]
-        J -->|"JSON Feeds"| K["Operations Dashboard"]
-        I -->|"Health State Scoring"| K
+        G -->|"REST / Polling API"| J["Amazon API Gateway"]
+        J -->|"JSON Feeds"| K["Operations Dashboard & Fleet Monitor"]
     end
 ```
 
@@ -37,19 +36,16 @@ flowchart TD
 
 ## 2. Component Breakdown
 
-### A. Edge Layer (C++ / ESP32)
-- **Anchor Units:** Fixed field monitoring modules equipped with ambient, vibration, and proximity telemetry. Employs non-blocking state machines and FreeRTOS task scheduling.
-- **Smart Cards:** Mobile personnel and asset tracking tags with onboard low-power TFT displays, dual-core task segregation (Display vs BLE/WiFi stack), and deep sleep optimization.
-- **BLE Gateways:** High-throughput NimBLE scanners filtering proprietary manufacturer payloads and packaging frames into compact MQTT JSON bursts.
+### A. Edge Layer (Embedded C/C++ / ESP32)
+- **Anchor & Dispenser Units:** Fixed field telemetry nodes monitoring consumable levels via Time-of-Flight (`VL53L0X`) distance sensing and motor-cycle / lid-state signals using rule-based threshold algorithms.
+- **Wearable Task Cards:** Custom Altium Designer PCB (`ESP32-WROOM-32E`, `ST7735` SPI TFT, `ST LIS2DH12` IMU, 4 buttons) running a non-blocking Finite State Machine (`millis()`), task queue, and TFT power gating.
+- **BLE Gateways:** `NimBLE` scanners filtering beacon/node advertisements and forwarding validated JSON telemetry frames over MQTT.
 
 ### B. Transport & Authentication
-- **Mutual TLS (mTLS):** Hardware-unique X.509 client certificates stored in non-volatile flash.
-- **Exponential Backoff Reconnects:** Network failure resiliency ensuring no dropped sensor frames during field connectivity drops.
+- **Mutual TLS (mTLS):** Per-device X.509 client certificates loaded via provisioning helpers.
+- **Offline Buffering & OTA:** Critical state events are retained during connectivity drops, and devices support remote HTTPS OTA firmware recovery.
 
 ### C. Serverless Cloud Pipeline (Python / AWS)
-- **AWS IoT Rules Engine:** Topic-based query filtration directing raw telemetry directly to execution containers.
-- **Normalizer Lambda:** Validates, cleanses, deduplicates, and enriches edge telemetry before persistence.
-- **DynamoDB Single-Table Design:** Partitioned by `asset_id` with composite sort keys (`timestamp`) for sub-millisecond retrieval.
-
-### D. Machine Learning Inference Pipeline
-- **Predictive Health Model:** Analyzes multi-sensor telemetry (temperature, vibration, load cycles) using a tuned RandomForest classifier to flag degradation patterns before catastrophic failure.
+- **AWS IoT Rules Engine:** Topic-based SQL routing directing incoming device messages to serverless handlers.
+- **Normalizer Lambda:** Validates, normalizes, and deduplicates edge payloads before persistence.
+- **DynamoDB Storage:** Partitioned by `asset_id` / `device_id` with composite sort keys (`timestamp`) for fast fleet status queries and operations dashboard feeds.
